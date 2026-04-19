@@ -1,0 +1,20 @@
+FROM python:3.12-slim
+
+# Install uv for fast dependency resolution
+RUN pip install uv
+
+WORKDIR /app
+
+# Copy dependency files first
+COPY pyproject.toml uv.lock ./
+
+# Install dependencies using uv
+RUN uv pip install --system -r pyproject.toml
+
+# Copy project code
+COPY . .
+
+# Environment path so generator modules resolve
+ENV PYTHONPATH=/app
+
+CMD ["python", "generator/main.py"]
